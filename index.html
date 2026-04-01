@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HP Logistics Pricing - Tổng hợp tất cả các trang web hãng tàu" />
+  <title>HP Logistics — _isNguynn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="url(#logoGrad)" />
+            <path d="M8 26 L20 14 L32 26" stroke="white" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M6 30 H34" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="20" cy="22" r="4" fill="white" fill-opacity="0.3" />
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">HP Logistics</span>
+          <span class="logo-sub">Gia Nguynn nèee</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Tìm kiếm hãng tàu... (Ctrl+K)"
+            autocomplete="off" />
+          <button class="search-clear" id="searchClear" title="Xóa">✕</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="add-site-btn" id="openAddSite" title="Thêm trang web mới">
+          <span class="add-site-icon">+</span>
+          <span class="add-site-label">Thêm trang</span>
+        </button>
+        <div class="clock-area">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">--/--/----</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Filter Bar -->
+  <div class="filter-bar">
+    <div class="filter-inner">
+      <button class="filter-btn active" data-filter="all" id="filterAll">
+        <span class="filter-icon">🌐</span> Tất cả
+        <span class="filter-count" id="countAll">0</span>
+      </button>
+      <button class="filter-btn filter-fav" data-filter="favorites" id="filterFav">
+        <span class="filter-icon">⭐</span> Yêu thích
+        <span class="filter-count" id="countFav">0</span>
+      </button>
+      <div class="filter-divider"></div>
+      <button class="filter-btn" data-filter="global">
+        <span class="filter-icon">🚢</span> Hãng tàu lớn
+        <span class="filter-count" id="countGlobal">0</span>
+      </button>
+      <button class="filter-btn" data-filter="asian">
+        <span class="filter-icon">🌏</span> Hãng tàu châu Á
+        <span class="filter-count" id="countAsian">0</span>
+      </button>
+      <button class="filter-btn" data-filter="booking">
+        <span class="filter-icon">📋</span> Nền tảng Booking
+        <span class="filter-count" id="countBooking">0</span>
+      </button>
+      <button class="filter-btn" data-filter="platform">
+        <span class="filter-icon">⚙️</span> Hệ thống
+        <span class="filter-count" id="countPlatform">0</span>
+      </button>
+      <button class="filter-btn" data-filter="custom">
+        <span class="filter-icon">✏️</span> Tự thêm
+        <span class="filter-count" id="countCustom">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="stats-bar" id="statsBar">
+      <span id="statsText">Đang tải...</span>
+    </div>
+
+    <div class="carriers-grid" id="carriersGrid"></div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon" id="emptyIcon">🔍</div>
+      <h3 id="emptyTitle">Không tìm thấy kết quả</h3>
+      <p id="emptyDesc">Thử tìm kiếm với từ khóa khác</p>
+      <button class="btn-primary" id="emptyAddBtn" style="display:none; margin-top:16px;" onclick="openAddSiteModal()">➕
+        Thêm trang web</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 HP Logistics Pricing Portal &nbsp;•&nbsp; For_isNguynn_</p>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===================== NOTES MODAL ===================== -->
+  <div class="modal-backdrop" id="notesModal">
+    <div class="modal modal-notes">
+      <div class="modal-header">
+        <div class="modal-header-info">
+          <span class="modal-icon">📝</span>
+          <div>
+            <h2 class="modal-title">Ghi chú</h2>
+            <p class="modal-subtitle" id="notesCarrierName">—</p>
+          </div>
+        </div>
+        <button class="modal-close" id="notesClose" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="notesTextarea"
+          placeholder="Nhập ghi chú của bạn…&#10;Ví dụ: thông tin liên hệ, giá cước, lưu ý đặc biệt..."
+          rows="6"></textarea>
+        <div class="char-count"><span id="charCount">0</span> ký tự</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost btn-danger" id="notesClear">🗑️ Xóa ghi chú</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" id="notesCancel">Hủy</button>
+          <button class="btn-primary" id="notesSave">💾 Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADD SITE MODAL ===================== -->
+  <div class="modal-backdrop" id="addSiteModal">
+    <div class="modal modal-addsite">
+      <div class="modal-header">
+        <div class="modal-header-info">
+          <span class="modal-icon">➕</span>
+          <div>
+            <h2 class="modal-title">Thêm trang web mới</h2>
+            <p class="modal-subtitle">Thêm hãng tàu hoặc dịch vụ của bạn</p>
+          </div>
+        </div>
+        <button class="modal-close" id="addSiteClose" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group form-group-grow">
+            <label for="addName">Tên hãng / dịch vụ <span class="required">*</span></label>
+            <input type="text" id="addName" placeholder="VD: Evergreen Marine" autocomplete="off" />
+            <span class="field-error" id="addNameErr"></span>
+          </div>
+          <div class="form-group form-group-icon">
+            <label for="addIcon">Icon</label>
+            <input type="text" id="addIcon" placeholder="🚢" maxlength="2" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="addUrl">URL trang web <span class="required">*</span></label>
+          <input type="url" id="addUrl" placeholder="https://www.example.com/" autocomplete="off" />
+          <span class="field-error" id="addUrlErr"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-group-grow">
+            <label for="addCategory">Danh mục</label>
+            <select id="addCategory">
+              <option value="global">🚢 Hãng tàu lớn</option>
+              <option value="asian" selected>🌏 Hãng tàu châu Á</option>
+              <option value="booking">📋 Nền tảng Booking</option>
+              <option value="platform">⚙️ Hệ thống</option>
+            </select>
+          </div>
+          <div class="form-group form-group-grow">
+            <label for="addTag">Nhãn hiển thị</label>
+            <input type="text" id="addTag" placeholder="Asian" autocomplete="off" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="addDesc">Mô tả ngắn</label>
+          <textarea id="addDesc" placeholder="Mô tả dịch vụ, tuyến đường, ghi chú..." rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="addSiteCancel">Hủy</button>
+        <button class="btn-primary" id="addSiteSubmit">➕ Thêm vào danh sách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CONFIRM MODAL ===================== -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal modal-confirm">
+      <div class="modal-body" style="text-align:center;padding:32px 24px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🗑️</div>
+        <h3 style="margin-bottom:8px;font-size:1rem;">Xóa trang web này?</h3>
+        <p style="color:var(--text-muted);font-size:0.85rem;" id="confirmDesc">Thao tác này không thể hoàn tác.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="confirmCancel">Hủy</button>
+        <button class="btn-primary"
+          style="background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 16px rgba(239,68,68,0.3);"
+          id="confirmOk">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== IFRAME VIEWER PANEL ===================== -->
+  <div class="iframe-backdrop" id="iframeBackdrop"></div>
+  <div class="iframe-panel" id="iframePanel">
+    <div class="iframe-toolbar">
+      <div class="iframe-toolbar-left">
+        <span class="iframe-site-icon" id="iframeSiteIcon">🌐</span>
+        <div class="iframe-site-info">
+          <span class="iframe-site-name" id="iframeSiteName">—</span>
+          <span class="iframe-site-url" id="iframeSiteUrl">—</span>
+        </div>
+      </div>
+      <div class="iframe-toolbar-right">
+        <button class="iframe-btn" id="iframeRefresh" title="Tải lại trang">
+          <svg viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M3.5 10a6.5 6.5 0 1 1 1.2 3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 14.5V10H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tải lại
+        </button>
+        <button class="iframe-btn iframe-btn-newtab" id="iframeNewTab" title="Mở trong tab mới">
+          <svg viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M11 3h6v6M17 3l-8 8M8 5H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tab mới
+        </button>
+        <button class="iframe-btn iframe-btn-close" id="iframeClose" title="Đóng (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="iframe-notice" id="iframeNotice">
+      <svg viewBox="0 0 20 20" fill="none" width="16" height="16" style="flex-shrink:0"><circle cx="10" cy="10" r="8" stroke="#fbbf24" stroke-width="1.5"/><path d="M10 6v4M10 13.5v.5" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Một số trang hãng tàu chặn xem trong khung do chính sách bảo mật. Nếu không hiển thị, nhấn
+        <button class="iframe-notice-btn" onclick="iframeOpenExternal()">↗️ Mở tab mới</button>
+        để truy cập đầy đủ.</span>
+    </div>
+    <div class="iframe-container">
+      <iframe id="siteFrame" src="about:blank" title="Site Viewer" allow="fullscreen"></iframe>
+      <div class="iframe-loading" id="iframeLoading">
+        <div class="iframe-spinner"></div>
+        <p>Đang tải trang...</p>
+        <span class="iframe-loading-url" id="iframeLoadingUrl"></span>
+      </div>
+      <div class="iframe-blocked" id="iframeBlocked">
+        <div class="iframe-blocked-icon">🚫</div>
+        <h3>Trang này không cho phép xem trong khung</h3>
+        <p>Hãng tàu đã cài đặt chính sách chặn nhúng iframe.<br>Hãy mở trực tiếp trong tab mới để truy cập đầy đủ.</p>
+        <button class="btn-primary" onclick="iframeOpenExternal()" style="margin-top:20px; gap:8px;">
+          ↗️ Mở trong tab mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
