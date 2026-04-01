@@ -322,63 +322,49 @@ function openIframePanel(event, url, name, icon) {
   document.getElementById('iframeSiteUrl').textContent  = getHostname(url);
   document.getElementById('iframeLoadingUrl').textContent = url;
 
-  // Reset blocked screen
-  const blocked = document.getElementById('iframeBlocked');
-  blocked.classList.remove('show');
+  // Hide blocked screen (reset từ lần trước)
+  document.getElementById('iframeBlocked').classList.remove('show');
 
-  // Show loading
+  // Show loading overlay
   const loading = document.getElementById('iframeLoading');
   loading.style.opacity = '1';
   loading.style.display = 'flex';
   loading.style.pointerEvents = 'all';
 
-  // Load iframe
+  // ✅ FIX: Đặt URL trực tiếp, KHÔNG dùng about:blank trung gian
+  // Dùng about:blank trước gây onload kép → phát hiện "blocked" sai
   const frame = document.getElementById('siteFrame');
-  frame.src = 'about:blank';        // reset first
-  setTimeout(() => { frame.src = url; }, 60);
-
-  // Detect load result
+  frame.onload = null;           // Xóa handler cũ để tránh xung đột
   iframeManualClose = false;
   clearTimeout(iframeLoadTimer);
 
+  frame.src = url;               // Đặt thẳng URL thực
+
+  // Khi trang tải xong → ẩn loading (không auto-detect blocked qua JS vì không đáng tin cậy)
   frame.onload = () => {
     if (iframeManualClose) return;
     clearTimeout(iframeLoadTimer);
-    // Try detecting blocked frame (X-Frame-Options shows blank document)
-    let isBlocked = false;
-    try {
-      // If cross-origin & loaded: throws SecurityError → good, frame loaded
-      // If blocked: contentDocument accessible but location is about:blank
-      const loc = frame.contentDocument && frame.contentDocument.location.href;
-      if (loc === 'about:blank') isBlocked = true;
-    } catch (e) {
-      // SecurityError = cross-origin = actually loaded!
-      isBlocked = false;
-    }
-    hideIframeLoading(isBlocked);
+    hideIframeLoading();
   };
 
-  // Fallback timeout: hide loading after 5s whether loaded or blocked
+  // Fallback: ẩn loading sau 8 giây nếu onload không bắn (timeout mạng)
   iframeLoadTimer = setTimeout(() => {
-    if (!iframeManualClose) hideIframeLoading(false);
-  }, 5000);
+    if (!iframeManualClose) hideIframeLoading();
+  }, 8000);
 
-  // Open panel
+  // Mở panel
   document.getElementById('iframePanel').classList.add('open');
   document.getElementById('iframeBackdrop').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
-function hideIframeLoading(showBlocked) {
+function hideIframeLoading() {
   const loading = document.getElementById('iframeLoading');
   loading.style.opacity = '0';
   setTimeout(() => {
     loading.style.display = 'none';
     loading.style.pointerEvents = 'none';
   }, 300);
-  if (showBlocked) {
-    document.getElementById('iframeBlocked').classList.add('show');
-  }
 }
 
 function closeIframePanel() {
@@ -387,19 +373,26 @@ function closeIframePanel() {
   document.getElementById('iframePanel').classList.remove('open');
   document.getElementById('iframeBackdrop').classList.remove('open');
   document.body.style.overflow = '';
-  // Defer clearing src so close animation plays
+  // Chờ animation đóng xong mới clear
   setTimeout(() => {
-    document.getElementById('siteFrame').src = 'about:blank';
+    const frame = document.getElementById('siteFrame');
+    frame.onload = null;
+    frame.src = 'about:blank';
     document.getElementById('iframeBlocked').classList.remove('show');
     const loading = document.getElementById('iframeLoading');
-    loading.style.display = 'none'; loading.style.opacity = '0';
+    loading.style.display = 'none';
+    loading.style.opacity = '0';
   }, 350);
 }
 
 function iframeRefreshPage() {
   if (!currentIframeUrl) return;
-  openIframePanel(null, currentIframeUrl, currentIframeName,
-    document.getElementById('iframeSiteIcon').textContent);
+  openIframePanel(
+    null,
+    currentIframeUrl,
+    currentIframeName,
+    document.getElementById('iframeSiteIcon').textContent
+  );
 }
 
 function iframeOpenExternal() {
@@ -408,6 +401,7 @@ function iframeOpenExternal() {
     showToast(`↗️ Đang mở ${currentIframeName} trong tab mới…`);
   }
 }
+
 
 /* =====================================================
    ACTIONS: FAVORITES
